@@ -38,6 +38,7 @@ describe('HU-01 · POST /api/talleres (crear)', () => {
   it.each([
     ['nombre vacío', { nombre: '   ' }, 'nombre'],
     ['nombre de más de 80 caracteres', { nombre: 'a'.repeat(81) }, 'nombre'],
+    ['cupo mayor a 500', { cupo: 501 }, 'cupo'],
     ['cupo 0', { cupo: 0 }, 'cupo'],
     ['cupo negativo', { cupo: -2 }, 'cupo'],
     ['cupo decimal', { cupo: 2.5 }, 'cupo'],

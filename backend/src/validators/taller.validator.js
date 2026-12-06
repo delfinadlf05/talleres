@@ -4,6 +4,7 @@ export const LIMITES = {
   DESCRIPCION_MAX: 500,
   NOMBRE_PERSONA_MAX: 80,
   EMAIL_MAX: 254,
+  CUPO_MAX: 500,
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,8 +36,9 @@ export function validarTaller(body) {
     }
   }
 
-  if (!Number.isInteger(b.cupo) || b.cupo < 1)
-    errors.push({ field: 'cupo', message: 'El cupo debe ser un número entero mayor o igual a 1.' });
+   if (!Number.isInteger(b.cupo) || b.cupo < 1 || b.cupo > LIMITES.CUPO_MAX)
+    errors.push({ field: 'cupo', message: `El cupo debe ser un número entero entre 1 y ${LIMITES.CUPO_MAX}.` });
+
 
   const fecha = typeof b.fechaInicio === 'string' && b.fechaInicio.trim() ? new Date(b.fechaInicio) : null;
   if (!fecha || Number.isNaN(fecha.getTime()))
