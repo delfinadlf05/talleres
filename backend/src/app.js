@@ -7,8 +7,10 @@ import errorHandler from './middlewares/errorHandler.js';
 
 export function createApp() {
   const app = express();
-  const origins = env.corsOrigins;
-  app.use(cors({ origin: origins.length > 0 ? origins : false }));
+ const origins = env.corsOrigins.length > 0
+  ? env.corsOrigins
+  : ['http://localhost:5173', 'https://vercel.app'];
+app.use(cors({ origin: origins }));
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', routes);
   app.use(notFound);
