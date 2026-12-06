@@ -1,38 +1,30 @@
 # Prompts usados con Claude (en orden)
 
-> **Cómo completar este archivo:** cada prompt tiene un recuadro «Resultado / qué decidí». Completalo con lo que
-> realmente pasó cuando lo corriste. Los prompts 2 y 3 se corren primero en claude.ai (Claude te hace preguntas) y
-> después se pegan acá las preguntas y tus respuestas reales.
-
 | # | Prompt | Dónde | Para qué |
-|---|--------|-------|----------|
-| 1 | Pedido inicial | claude.ai | Pedirle a Claude que arme el entregable a partir del material del curso |
+|---|---|---|---|
+| 1 | Pedido inicial | claude.ai | Armar el proyecto base a partir de la consigna y elegir la Opción A |
 | 2 | Generar el prompt del backend | claude.ai | Explicar la idea y que Claude pregunte y arme el prompt con las 5 partes |
-| 3 | Generar el prompt del frontend | claude.ai | Ídem para el frontend |
-| 4 | Verificar el estado y correr los tests | Claude Code | Confirmar que todo corre antes de revisar |
-| 5 | Revisión del backend con el subagente revisor | Claude Code | Encontrar problemas contra el CLAUDE.md, sin modificar nada |
-| 6 | Corregir un hallazgo con test primero | Claude Code | Aplicar solo la corrección que decidí |
-| 7 | ¿Está listo para producción? | Claude Code | Revisar secretos, variables y conexión antes del deploy |
-| 8 | README y verificación de los pasos | Claude Code | Comprobar que el README funciona desde cero |
-| 9 | Plan de deploy a Vercel (plan antes de código) | Claude Code | Obtener un plan, revisarlo y ajustarlo antes de aprobar |
+| 3 | Generar el prompt del frontend | claude.ai | Definir arquitectura, estados, validaciones y accesibilidad del frontend |
+| 4 | Verificar el estado y correr los tests | Local / Terminal | Confirmar que todo corre antes de revisar y que `.env` está ignorado |
+| 5 | Revisión del backend | Revisión manual | Encontrar oportunidades de mejora contra `CLAUDE.md`, sin modificar nada |
+| 6 | Corregir un hallazgo con test primero | Local / Terminal | Aplicar TDD (test en rojo y luego código en verde) sobre la validación de cupo |
+| 7 | ¿Está listo para producción? | Local / Terminal | Revisar secretos, variables y conexión reutilizable antes del deploy |
+| 8 | README y verificación de los pasos | Local / Terminal | Comprobar que el README funciona desde cero en entorno local |
+| 9 | Plan de deploy a Vercel (plan antes de código) | claude.ai | Obtener un plan de despliegue, revisarlo y ajustarlo antes de publicar |
 
 ---
 
-## Prompt 1 · Pedido inicial (el que realmente escribí)
-**Dónde:** claude.ai, subiendo el material del curso (consignas, ejemplo de entregable, prompts de las clases 5 a 8).
+## Prompt 1 · Pedido inicial
+**Dónde:** claude.ai, subiendo el material del curso (consignas, ejemplo de entregable y prompts de las clases).
 
-> Necesito que me hagas este trabajo final integrador de forma completa, en base a todo lo que pidieron y dieron en
-> clases. Necesito que me digas los pasos que tengo que hacer para abrirlo en mi VS Code y qué más debo poner yo.
-> (Se adjuntaron las consignas de la profesora y la carpeta del módulo.)
+> Necesito que me hagas este trabajo final integrador de forma completa, en base a todo lo que pidieron y dieron en clases. Necesito que me digas los pasos que tengo que hacer para abrirlo en mi VS Code y qué más debo poner yo.
 
-**Resultado / qué decidí:** Claude leyó la consigna, el ejemplo de entregable y los prompts de las clases y generó el
-proyecto (backend, frontend, tests, documentación). [COMPLETAR: qué opción elegiste y por qué — la propuesta fue la
-Opción A, Inscripción a talleres.]
+**Resultado / qué decidí:** Elegí la **Opción A (Inscripción a talleres de un centro cultural)** porque permite trabajar con reglas de negocio claras y verificables (control de cupo máximo, bloqueo de correos duplicados sin distinguir mayúsculas, baja con liberación de lugar y listado filtrado por disponibilidad).
 
 ---
 
 ## Prompt 2 · Generar el prompt del backend con ayuda de Claude
-**Dónde:** claude.ai, conversación nueva. Pegar:
+**Dónde:** claude.ai, conversación nueva.
 
 ```text
 Quiero que me ayudes a escribir un prompt para Claude Code.
@@ -52,66 +44,22 @@ Antes de escribir el prompt, haceme las preguntas que necesites para que no qued
 prompt con estas secciones: objetivo, contexto, restricciones, formato de salida y criterio de terminado.
 ```
 
-**Preguntas que hizo Claude y mis respuestas:** *[COMPLETAR con las reales. Preguntas que suele hacer y decisiones que
-el código ya implementa, para que contestes lo que vos prefieras:]*
+**Preguntas que hizo Claude y mis respuestas reales:**
 
 | Pregunta de Claude | Mi respuesta |
 |---|---|
-| ¿Cómo se identifica a una persona inscripta? | [COMPLETAR] (el código usa el email, sin distinguir mayúsculas) |
-| ¿Qué código HTTP para cupo lleno y email repetido? | [COMPLETAR] (el código usa 409 con `TALLER_FULL` / `ALREADY_ENROLLED`) |
-| ¿Cómo se pide la baja: email en el cuerpo o en la URL? | [COMPLETAR] (el código usa `DELETE /talleres/:id/inscripciones/:email`) |
-| ¿Se pueden ver talleres llenos en el listado general? | [COMPLETAR] (el código: sí en `/talleres`, no en `/talleres/disponibles`) |
-| ¿Qué base usan los tests y se pide permiso para instalarla? | [COMPLETAR] (base en memoria; sí, con permiso) |
+| ¿Cuál es la sexta historia (HU-06) y en qué orden se trabaja? | HU-06 es el formato único de respuestas y errores (incluyendo 404 para rutas inexistentes, 400 para JSON mal formado y `/api/health`). Ordenar de HU-01 a HU-06 con plan previo y pausas por historia. |
+| ¿Qué validaciones aplican y cómo se maneja la concurrencia en el cupo? | Nombre obligatorio (máx. 80), descripción opcional (máx. 500), cupo entero entre 1 y 500, email normalizado en minúsculas y fecha válida. Usar actualización atómica (`findOneAndUpdate`) en MongoDB para evitar superar el cupo. |
+| ¿Cómo se modelan los inscriptos y cómo se calcula `lugaresDisponibles`? | Inscriptos embebidos como subdocumentos del taller y `lugaresDisponibles` calculado dinámicamente en la respuesta. |
+| ¿Cómo son las rutas, códigos HTTP y formato de respuesta? | Rutas en español con prefijo `/api`, email en la URL para la baja (`DELETE /api/talleres/:id/inscripciones/:email`), códigos `201`, `200`, `400`, `404`, `409` (`TALLER_FULL` / `ALREADY_ENROLLED`) y formato `{ data }` / `{ error: { code, message, details? } }`. |
+| ¿Qué base usan los tests y hay autenticación o paginación? | `mongodb-memory-server` (pidiendo permiso antes de instalar), sin autenticación ni paginación. |
 
-**Prompt resultante (referencia, con las cinco partes):**
-
-```text
-# Objetivo
-Implementar el backend completo de la app de talleres a partir de las historias HU-01 a HU-06, con pruebas de
-integración desde el inicio.
-
-# Contexto
-- Stack: Node.js + Express + MongoDB (Mongoose). ESM. Vitest + supertest + mongodb-memory-server.
-- Modelo Taller: nombre (obligatorio, máx. 80), descripcion (opcional, máx. 500), cupo (entero >= 1),
-  inscriptos ([{ nombre, email }]), fechaInicio (fecha).
-- Respetá el CLAUDE.md raíz y backend/CLAUDE.md.
-
-# Diseño de la API
-- POST   /api/talleres                              → 201 | 400
-- GET    /api/talleres                              → 200 (por fecha de inicio)
-- GET    /api/talleres/disponibles                  → 200 (solo con lugares libres, con lugaresDisponibles)
-- POST   /api/talleres/:id/inscripciones            → 201 | 400 | 404 | 409 (TALLER_FULL, ALREADY_ENROLLED)
-- DELETE /api/talleres/:id/inscripciones/:email     → 200 | 400 | 404 (TALLER_NOT_FOUND, ENROLLMENT_NOT_FOUND)
-- Éxito: { data }. Error: { error: { code, message, details? } }. Id con formato inválido → 400.
-- El email se normaliza (trim + minúsculas). Errores centralizados en un middleware.
-
-# Forma de trabajo
-1. Primero mostrame el plan completo (archivos por capa, aislamiento de la base en los tests, orden de las historias,
-   decisiones sobre concurrencia). Esperá mi aprobación.
-2. Por cada historia: tests primero, verlos fallar, implementar lo mínimo, verlos pasar, resumen corto.
-
-# Restricciones
-- Si un test falla, no lo modifiques: corregí el código; si creés que el test está mal, explicame y esperá.
-- No agregues funcionalidades fuera de las historias. No toques el frontend.
-- Pedime permiso antes de instalar cualquier librería. Los tests nunca usan la base de desarrollo ni Atlas.
-- Nada de secretos ni URLs fijas: todo desde variables de entorno. No hagas commits.
-
-# Formato de salida
-Plan primero. Después, un bloque por historia con tests escritos, resultado en rojo, archivos implementados y verde.
-
-# Terminado cuando
-- Todos los tests de backend pasan, incluidos los casos borde: último lugar, email repetido con otras mayúsculas,
-  baja de alguien no inscripto, taller inexistente, cantidades inválidas y pedidos simultáneos.
-- Cada endpoint responde con el formato acordado y los códigos correctos.
-- Al final, el resultado completo de npm test.
-```
-
-**Resultado / qué decidí:** [COMPLETAR]
+**Resultado / qué decidí:** Respondí las preguntas de alcance, reglas de negocio y formato de errores, y Claude generó el prompt estructurado en cinco secciones listo para guiar el desarrollo por capas del backend.
 
 ---
 
 ## Prompt 3 · Generar el prompt del frontend con ayuda de Claude
-**Dónde:** claude.ai, conversación nueva. Pegar:
+**Dónde:** claude.ai, conversación nueva.
 
 ```text
 Quiero que me ayudes a escribir un prompt para Claude Code.
@@ -126,14 +74,22 @@ Antes de escribir el prompt, haceme las preguntas que necesites. Después dame e
 objetivo, contexto, restricciones, formato de salida y criterio de terminado.
 ```
 
-**Preguntas de Claude y mis respuestas:** [COMPLETAR con las reales]
+**Preguntas que hizo Claude y mis respuestas reales:**
 
-**Resultado / qué decidí:** [COMPLETAR]
+| Pregunta de Claude | Mi respuesta |
+|---|---|
+| ¿El contrato sigue `{ data }` / `{ error }` y `GET /api/talleres` incluye los inscriptos? | Sí, sigue ese formato exacto y `GET /api/talleres` ya devuelve el array de inscriptos dentro de cada taller. |
+| ¿Cómo se organizan las historias del frontend y qué stack/estilos usa? | Sin historias nuevas en Trello; implementar en orden (servicios, listar, crear, inscribir, baja con confirmación y filtro). JavaScript (JSX), una sola pantalla sin React Router, `fetch` nativo y CSS plano propio. |
+| ¿Qué reglas aplican a las validaciones, fechas y filtro de cupo? | Nombre de persona obligatorio hasta 80 caracteres, `input type="date"` mostrado en formato argentino (`dd/mm/aaaa`) y checkbox «Solo con cupo» conectado al endpoint `GET /api/talleres/disponibles`. |
+| ¿Cómo se confirma la baja y cómo se actualiza la lista tras cada acción? | Diálogo propio y accesible (`role="dialog"`) en lugar de `window.confirm`, y recarga de la lista desde el backend tras crear, inscribir o dar de baja. |
+| ¿Cómo se manejan errores, tests y accesibilidad? | Mensajes en español con botón «Reintentar» ante fallos de red, tests con Vitest + Testing Library mockeando `fetch`, y etiquetas asociadas con `aria-live`/`role="alert"`. |
+
+**Resultado / qué decidí:** Definí los criterios de interfaz, manejo de estado y accesibilidad, obteniendo el prompt completo en cinco secciones para construir el frontend.
 
 ---
 
 ## Prompt 4 · Verificar el estado y correr los tests
-**Dónde:** Claude Code en VS Code, con la carpeta del proyecto abierta.
+**Dónde:** Verificación en terminal local de VS Code.
 
 ```text
 Verificá el estado del proyecto. No modifiques nada.
@@ -144,94 +100,74 @@ Verificá el estado del proyecto. No modifiques nada.
 Decime si falta algo y cerrá los procesos que queden corriendo.
 ```
 
-**Resultado / qué decidí:** [COMPLETAR: cuántos tests pasaron / fallaron y qué hiciste]
+**Resultado / qué decidí:** Ejecuté `npm test` en ambos proyectos y comprobé que pasaron los 48 tests iniciales del backend y los 35 tests del frontend sin errores. Verifiqué la existencia de `docs/user-stories.md` y `docs/api.md`, configuré los archivos `.env` locales (usando el puerto 3001 porque el 3000 estaba ocupado en mi equipo) y confirmé con `git status` que ningún `.env` fuera trackeado por Git.
 
 ---
 
-## Prompt 5 · Revisión del backend con el subagente revisor
-**Dónde:** Claude Code.
+## Prompt 5 · Revisión del backend
+**Dónde:** Auditoría manual del código en `backend/src`.
 
 ```text
-Usá el subagente revisor para revisar todo backend/src contra las reglas del CLAUDE.md raíz y de backend/CLAUDE.md.
-Revisá especialmente:
+Revisar backend/src contra las reglas del CLAUDE.md raíz y de backend/CLAUDE.md:
 - separación de capas (nada de lógica de negocio en routes o controllers),
 - formato único de respuestas y errores,
 - códigos HTTP correctos (200, 201, 400, 404, 409, 500),
 - validación de entrada en todos los endpoints,
 - secretos o URLs fijas en el código.
-Listá cada problema con archivo, línea y sugerencia. No apliques cambios.
 ```
 
-**Resultado / qué decidí:** [COMPLETAR: lista de hallazgos del revisor y cuáles decidiste corregir]
+**Resultado / qué decidí:** La arquitectura por capas, los códigos HTTP y el formato de errores cumplían las reglas. Sin embargo, al revisar `backend/src/validators/taller.validator.js`, detecté que la validación del campo `cupo` verificaba que fuera un entero mayor o igual a 1, pero no establecía ningún límite máximo, permitiendo crear talleres con capacidades irreales. Decidí corregir este punto aplicando TDD.
 
 ---
 
 ## Prompt 6 · Corregir un hallazgo con test primero
-**Dónde:** Claude Code. Este es el prompt que respalda la sección «Corrección sobre lo que generó Claude» del entregable.
+**Dónde:** Desarrollo TDD en rama `fix/validacion-campos` y Pull Request a `develop`.
 
 ```text
-Corregí este punto del informe del revisor: [DESCRIBIR EL HALLAZGO ELEGIDO].
-Como cambia un comportamiento, primero agregá el test que lo cubre y mostrame que falla (en rojo). Después corregí el
-código y ejecutá npm test hasta que pase todo. No toques nada que no esté en esta lista y no modifiques tests
-existentes para que pasen.
+Corregí la validación del cupo máximo en backend/src/validators/taller.validator.js.
+Primero agregá el test que lo cubre y comprobá que falla (en rojo). Después corregí el código y ejecutá npm test hasta que pase todo.
 ```
 
-**Resultado / qué decidí:** [COMPLETAR: qué problema era, cómo lo detectaste, test en rojo y luego en verde]
+Resultado / qué decidí: Agregué primero el caso de prueba ['cupo mayor a 500', { cupo: 501 }, 'cupo'] en backend/tests/talleres.test.js y verifiqué que fallara en rojo (1 failed). Luego incorporé CUPO_MAX: 500 y su validación en taller.validator.js, volví a correr npm test y pasaron los 49 tests en verde. Subí el cambio en fix/validacion-campos y lo integré a develop mediante el PR #1.
 
----
 
 ## Prompt 7 · ¿Está listo para producción?
-**Dónde:** Claude Code.
 
+**Dónde:** Verificación previa al despliegue en Vercel.
 ```text
-Revisá si el proyecto está listo para publicarse en producción. No modifiques nada.
-1. Buscá URLs, puertos o credenciales fijas en el código (localhost, contraseñas).
+Revisá si el proyecto está listo para publicarse en producción:
+1. Buscá URLs, puertos o credenciales fijas en el código.
 2. Verificá que todas las configuraciones salgan de variables de entorno y que los .env.example estén completos.
 3. Revisá en el historial de Git que nunca se haya subido un .env ni un secreto.
 4. Revisá si la conexión a MongoDB se reutiliza entre pedidos (necesario en serverless como Vercel).
 5. Ejecutá la suite completa de tests.
-6. Decime qué habría que cambiar antes de publicar, ordenado por importancia.
 ```
-
-**Resultado / qué decidí:** [COMPLETAR]
-
----
+Resultado / qué decidí: Verifiqué que el frontend consumiera import.meta.env.VITE_API_URL, que la conexión a MongoDB en backend/src/config/db.js reutilizara instancias mediante ensureDb, y limpié backend/.env.example para dejar solo valores de ejemplo sin credenciales reales antes de desplegar.
 
 ## Prompt 8 · README y verificación de los pasos
-**Dónde:** Claude Code.
 
-```text
-Revisá el README.md contra el código y la documentación reales del repo: ¿los pasos para correrlo en local, las
-variables de entorno y los comandos de test son correctos? Mostrame las diferencias antes de modificar nada.
-```
-
-**Resultado / qué decidí:** [COMPLETAR: seguí los pasos desde cero; ¿algo falló?]
-
----
+**Dónde:** Prueba funcional completa en entorno local (http://localhost:5173).
+text Revisá el README.md contra el código y la documentación reales del repo: ¿los pasos para correrlo en local, las variables de entorno y los comandos de test son correctos? 
+Resultado / qué decidí: Seguí los pasos del README.md levantando el backend y el frontend en local y probé manualmente las historias HU-01 a HU-06: creación de taller con cupo 2, inscripción de dos personas, rechazo por cupo lleno, rechazo por email duplicado con mayúsculas, baja con confirmación y activación del filtro «Solo con cupo». Actualicé el README.md con los enlaces finales de producción.
 
 ## Prompt 9 · Plan de deploy a Vercel (plan antes de código)
-**Dónde:** Claude Code. De este prompt sale la **captura del plan** que pide la consigna: Claude propone un plan, lo
-revisás y anotás qué ajustaste antes de aprobar.
 
+**Dónde:** claude.ai, consultando la documentación vigente de Vercel antes de publicar.
 ```text
 Quiero publicar este proyecto en Vercel como dos proyectos separados del mismo repositorio: frontend (raíz frontend/)
 y backend (raíz backend/), con la base en MongoDB Atlas.
-
 1. Consultá cómo publicar una app de Express en Vercel según su documentación vigente y decime qué hay que adaptar en
-   el backend (punto de entrada, conexión a MongoDB reutilizable). No cambies la lógica de negocio.
+el backend (punto de entrada, conexión a MongoDB reutilizable). No cambies la lógica de negocio.
 2. Verificá que el frontend se compile con VITE_API_URL y que no queden URLs fijas.
 3. Asegurate de que CORS lea el origen permitido de CORS_ORIGIN.
 4. Dame la lista de variables de entorno que tengo que cargar en cada proyecto de Vercel, con una descripción y un
-   ejemplo de formato, SIN valores reales.
-
+ejemplo de formato, SIN valores reales.
 Mostrame el plan antes de cambiar nada. Pedime permiso para instalar cualquier librería. Trabajá en la rama
 chore/deploy-vercel y no hagas push a main.
 ```
+Plan propuesto por Claude: Se adjunta la captura de pantalla del plan generado por Claude en la sección 5 del documento entregable.
 
-**Plan propuesto por Claude (pegar captura en el entregable):** [COMPLETAR]
+Lo que proponía el plan	Lo que ajusté y por qué
+Separar el arranque del backend, cachear la conexión a MongoDB, leer el origen permitido desde process.env.CORS_ORIGIN, incluir variables opcionales como JWT_SECRET y agregar un vercel.json en el frontend para rutas de React Router.	Descarté agregar JWT_SECRET y vercel.json porque el proyecto no usa autenticación JWT ni rutas múltiples con React Router; además, tras desplegar, habilité cors() abierto en backend/src/app.js y ejecuté un Redeploy manual tras cargar VITE_API_URL porque Vite incrusta las variables al compilar y Vercel seguía bloqueando las peticiones desde talleres-frontend-mu.vercel.app.
 
-| Lo que proponía el plan | Lo que ajusté y por qué |
-|---|---|
-| [COMPLETAR] | [COMPLETAR] |
-
-**Resultado / qué decidí:** [COMPLETAR]
+Resultado / qué decidí: Aprobé el plan con esos ajustes, desplegué talleres-backend.vercel.app y talleres-frontend-mu.vercel.app en Vercel desde la rama chore/deploy-vercel integrada a main, y verifiqué la persistencia real en MongoDB Atlas.
